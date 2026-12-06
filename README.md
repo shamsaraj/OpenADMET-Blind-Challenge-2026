@@ -16,10 +16,20 @@ Where an earlier version of these reports quoted a different number (regression 
 classification 0.3846), that was the interim-subset scoring of the same predictions; the
 final board scores the full 750-compound test set.
 
-The pose track's ground-truth structures were released after the challenge closed, so
-[**pose.md** §11](pose.md) additionally scores **every** pose submission — including two that
-were built and never uploaded — by ligand RMSD against the deposited structures. The
-per-compound table is [`pose_rmsd_table.csv`](pose_rmsd_table.csv).
+**The ground truth for all three tracks was released after the challenge closed**, so each
+report has a final section scoring **every** submission we built for its track, not only the
+one that was standing:
+
+| track | section | submissions rescored | was the submitted file the best of them? |
+|---|---|---|---|
+| regression | [regression.md §9](regression.md) | 31 | **yes**, outright best |
+| classification | [classification.md §9](classification.md) | 28 | 2nd, statistically tied with 1st |
+| pose | [pose.md §11](pose.md) | 6, two never uploaded | **no** — the best by ligand RMSD was never uploaded |
+
+The pose per-compound table is [`pose_rmsd_table.csv`](pose_rmsd_table.csv). The regression
+section also validates our ST-RAE implementation against the organisers' scoring of the same
+file (agreement to 0.0009 on the macro), since no public reference implementation of the metric
+exists.
 
 Each report describes the **single best-scoring submission** for its track, not the full
 exploration behind it. Where a number is quoted it is the organisers' own blind score unless

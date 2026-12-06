@@ -182,3 +182,118 @@ consequence of rate-matching a 6.7% target prevalence onto a 21.6%-positive trai
 experiment had already shown this endpoint to be feature-limited rather than model-limited,
 with local AUC 0.54–0.61 across every estimator family tried, so the ceiling is in the
 representation.
+
+---
+
+## 9. Every submission rescored against the released labels
+
+Added 2026-12-06. The unblinded TDI labels were published to the HuggingFace dataset on
+2026-11-05 (`cyp-challenge-TEST-UNBLINDED_TDI.csv`), so all 28 classification submissions can be
+scored directly rather than only the one that was standing. Nothing here changes the submission
+or the result above.
+
+### 9.1 The true prevalence, against what we aimed at
+
+The whole submitted model turns on one estimate: the positive rate of the blind set, inferred
+without feedback from the assay funnel and the external panel, and then imposed on the
+predictions by rate matching rather than by maximising any local score (§2, §4). That estimate
+can now be checked:
+
+| endpoint | true prevalence | our target rate | the file we submitted called | error in the estimate |
+|---|---|---|---|---|
+| `CYP2D6_is_TDI` | **5.9%** (44 / 748) | 6.7% | 4.7% | +0.8 pp |
+| `CYP3A4_is_TDI` | **30.9%** (232 / 750) | 29.2% | 27.7% | −1.6 pp |
+
+**The prevalence estimates were right to about a percentage point on both endpoints**, against
+training priors of 21.6% and 21.3% respectively. Rate matching was aimed correctly. The
+submitted file then called slightly *below* its own target on both endpoints — a consequence of
+requiring 2 of 3 voters to agree — which cost recall (0.23 and 0.56) for little precision gain.
+
+### 9.2 All 28 classification submissions
+
+Macro MCC, higher is better. Called rates in parentheses. The file we submitted is in bold.
+
+| # | submission | MA-MCC | CYP2D6_is_TDI | CYP3A4_is_TDI |
+|---:|---|---|---|---|
+| 1 | `10_24_boosting_rate` | **0.3246** | 0.2288 (6.7%) | 0.4203 (29.2%) |
+| 2 | **`10_25_majority_vote` (SUBMITTED)** | **0.3216** | 0.2136 (4.7%) | 0.4295 (27.7%) |
+| 3 | `10_26_boosting_rate_probe` | 0.3009 | 0.1814 (10.0%) | 0.4203 (29.2%) |
+| 4 | `10_23_best_columns` | 0.2685 | 0.1612 (5.6%) | 0.3759 (29.2%) |
+| 5 | `07_mt` | 0.2634 | 0.1783 (25.7%) | 0.3485 (35.1%) |
+| 6 | `15_3_panel_pretrain_tdi` | 0.2455 | 0.1151 (6.7%) | 0.3759 (29.2%) |
+| 7 | `10_7_rf_rate_threshold` | 0.2424 | 0.1612 (5.6%) | 0.3236 (30.0%) |
+| 8 | `10_14_ensemble_rate_both` | 0.2394 | 0.1426 (5.3%) | 0.3361 (30.0%) |
+| 9 | `10_17_arms_rule_easy` | 0.2272 | 0.1183 (28.6%) | 0.3361 (30.0%) |
+| 10 | `17_3_multihead_tdi` | 0.2226 | 0.0946 (6.6%) | 0.3506 (29.2%) |
+| 11 | `10_18_tdi_arm_rate` | 0.2132 | 0.0902 (6.8%) | 0.3361 (30.0%) |
+| 12 | `04_rf` | 0.2060 | 0.0516 (46.5%) | 0.3604 (30.4%) |
+| 13 | `03_svm` | 0.1909 | 0.0602 (32.0%) | 0.3216 (48.4%) |
+| 14 | `09_data_centric` | 0.1877 | 0.0845 (20.5%) | 0.2908 (30.8%) |
+| 15 | `05_dl` | 0.1877 | 0.0665 (21.0%) | 0.3088 (32.7%) |
+| 16 | `06_boosting` | 0.1837 | 0.0502 (27.4%) | 0.3172 (36.3%) |
+| 17 | `17_11_multihead_tdi` | 0.1765 | 0.0468 (6.7%) | 0.3062 (29.2%) |
+| 18 | `08_mmoe` | 0.1754 | 0.1098 (24.3%) | 0.2409 (27.5%) |
+| 19 | `10_5_prior_corrected` | 0.1740 | 0.0674 (17.1%) | 0.2805 (34.4%) |
+| 20 | `18_2_tabpfn_tdi` | 0.1735 | 0.0027 (6.6%) | 0.3442 (29.2%) |
+| 21 | `10_10_2_per_endpoint_best` | 0.1636 | −0.0089 (5.3%) | 0.3361 (30.0%) |
+| 22 | `02_cnb` | 0.1601 | 0.0748 (31.6%) | 0.2455 (49.3%) |
+| 23 | `10_16_multitask_rate` | 0.1542 | 0.0416 (5.3%) | 0.2669 (30.0%) |
+| 24 | `02_nb` | 0.1460 | 0.0655 (67.2%) | 0.2264 (54.3%) |
+| 25 | `11_3_linear` | 0.1265 | −0.0075 (5.2%) | 0.2606 (30.0%) |
+| 26 | `17_5_multihead_tdi_clfhead` | 0.1227 | 0.0027 (6.6%) | 0.2427 (29.2%) |
+| 27 | `10_9_arms_rule_relaxed` | 0.1109 | 0.0000 (0.0%) | 0.2218 (59.6%) |
+| 28 | `10_4_tdi_from_arms` | 0.0977 | 0.0000 (0.0%) | 0.1953 (78.5%) |
+
+### 9.3 The submitted file is 2nd of 28, and tied with 1st
+
+`10_24_boosting_rate` — **one of the three voters** in the submitted ensemble — edges the vote
+that contains it by 0.0030 MA-MCC. That difference is nothing:
+
+| | |
+|---|---|
+| difference (`10_24` − `10_25`) | **+0.0030** |
+| 95% bootstrap CI | **[−0.100, +0.108]** |
+| P(`10_24` better) | **0.53** |
+
+A coin flip, and the ordering **reverses between the two scorings**: on the interim subset
+`10_25` scored 0.3846 against `10_24`'s 0.3757; on the full 750 it is 0.3216 against 0.3246. The
+vote and its best single member are indistinguishable, and which looks better depends on which
+half of the test set you look at. The two differ in the expected direction otherwise: `10_24`
+calls closer to the true rate on both endpoints and wins CYP2D6 by 0.015, while `10_25` calls
+low and wins CYP3A4 by 0.009.
+
+So selection was right in the only sense available: **nothing we built and withheld was
+measurably better than what we submitted.** Ensembling bought robustness here, not accuracy —
+a defensible reason to prefer the vote before seeing the labels, but not a measurable gain
+after.
+
+### 9.4 The deficit is ranking, not rate
+
+With the labels in hand the two sources of error separate cleanly. "Ceiling at our rate" is the
+MCC obtainable by calling the same *number* of compounds and ranking them perfectly; the gap
+between that and our MCC is pure ordering error.
+
+| endpoint | our MCC | ceiling at our called rate | share of the deficit from ranking |
+|---|---|---|---|
+| `CYP2D6_is_TDI` | 0.214 | 0.886 | **76%** |
+| `CYP3A4_is_TDI` | 0.430 | 0.926 | **54%** |
+
+**So 54–76% of the gap is which compounds we called, not how many** — and the calibration
+problem that §2 sets up as the central difficulty, and that most of this work went into, was
+essentially solved. The residual is the ranker. That is the same conclusion a matched-peer
+analysis reached independently on the regression track, where entrants ordering compounds as
+well as we did placed them no better.
+
+For `CYP2D6_is_TDI` this is consistent with the endpoint being feature-limited: local AUC sat
+at 0.54–0.61 across every estimator family tried, including a TabPFN null (row 20 above, MCC
+0.0027 at a correctly matched 6.6% call rate — a correct rate on a ranking no better than
+chance).
+
+### 9.5 One small discrepancy, left unexplained
+
+Our recomputed `CYP2D6_is_TDI` MCC is **0.2136**; the final board reports **0.2175**. Two
+independent routes give 0.2136 — `matthews_corrcoef` on the released labels, and the confusion
+matrix the leaderboard's own head-to-head view returns for us (TP 10, FP 25, FN 34, TN 679,
+n = 748). `CYP3A4_is_TDI` agrees to 0.0006 (0.4295 against 0.4289). The most likely cause is a
+slightly different compound subset in the board's scoring run. It is far too small to affect
+any ordering here and is recorded rather than guessed at.
