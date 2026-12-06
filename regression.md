@@ -204,34 +204,41 @@ endpoints over the 750 compounds). Everything in this section is scored directly
 Nothing here changes the submission or the result above; it answers a different question —
 **of everything we built, was the thing we submitted the best of it?**
 
-### 9.1 The scorer was a reconstruction, and it is correct
+### 9.1 The scorer, and a small residual against the board
 
-ST-RAE has no public reference implementation, so the scorer used throughout this work is a
-best-effort reconstruction of the challenge's definition, written from its published
-description. With the labels and their credible
-intervals released, it can finally be checked against the organisers' own scoring of the
-submitted file:
+The ST-RAE implementation used throughout this work is **ported from OpenADMET's own
+published scorer** — `evaluation/custom_scoring_functions.py::rae_soft_threshold_absolute_error`
+in [CYP-Challenge-Tutorial](https://github.com/OpenADMET/CYP-Challenge-Tutorial), Apache 2.0,
+which the organisers document as ported from the challenge backend. It is not a reimplementation
+from the metric's description.
 
-| endpoint | our scorer | official | difference |
+It is also **numerically identical** to that scorer, which is worth stating because the
+rest of this section rests on it: over 2,000 randomised cases (varying n, noise and
+interval width) and on the submitted file against the released labels, the maximum absolute
+difference is **0.000000** on every endpoint.
+
+A small residual against the board remains, and it is *not* an implementation difference:
+
+| endpoint | this scorer, released labels | board | difference |
 |---|---|---|---|
-| CYP1A2 | 0.4196 | 0.4207 | −0.0011 |
-| CYP2C9 | 0.4394 | 0.4398 | −0.0004 |
-| CYP2D6 | 0.5748 | 0.5761 | −0.0013 |
-| CYP3A4 | 0.3998 | 0.4007 | −0.0009 |
-| **macro** | **0.4584** | **0.4593** | **−0.0009** |
+| CYP1A2 | 0.419583 | 0.4207 | −0.0011 |
+| CYP2C9 | 0.439359 | 0.4398 | −0.0004 |
+| CYP2D6 | 0.574842 | 0.5761 | −0.0013 |
+| CYP3A4 | 0.399804 | 0.4007 | −0.0009 |
+| **macro** | **0.458397** | **0.4593** | **−0.0009** |
 
-Agreement to about one part in 400, uniform in sign and magnitude across four independent
-endpoints. **The reconstruction is validated**, which is what makes the rest of this section
-meaningful: the numbers below are on our scorer, and our scorer is the official one to within
-0.0013.
+Our value is lower on all four endpoints, so the residual is systematic rather than noise,
+but its cause is **not established** and is not guessed at here. The scoring population is one
+candidate — three endpoints have 748 released labels and CYP2C9 has 750, and CYP2C9 shows the
+smallest gap — but that is a correlation on four points. The classification report carries the
+same phenomenon at the same scale (our MCC 0.2136 against the board's 0.2175 on identical
+predictions). At one part in 400 it changes no ordering in this section.
 
-A note on provenance, since it affects how much the agreement above is worth. The ground truth
-was first recovered on 2026-11-05, *before* the label release, from the `error_y` arrays of the
-"Measured" traces the leaderboard's head-to-head view returns. When the official file appeared
-hours later the two were compared cell by cell: **identical on all 2,994 measured values and on
-every credible-interval bound, maximum absolute difference 0.00000**. So the recovery was exact
-and the distinction does not matter — but the comparison in the table above is still
-our-scorer-versus-their-scorer on the same labels, not a check of the labels themselves.
+**Ground truth provenance.** The labels were recovered on 2026-11-05 from the `error_y` arrays
+of the "Measured" traces that the leaderboard's head-to-head view returns, *before* the official
+file was published hours later. The two were then compared cell by cell: **identical on all
+2,994 measured values and on every credible-interval bound, maximum absolute difference
+0.00000**. Everything below is therefore on the official labels by either route.
 
 ### 9.2 All 31 regression submissions
 

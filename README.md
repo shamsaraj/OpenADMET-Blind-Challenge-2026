@@ -27,9 +27,9 @@ one that was standing:
 | pose | [pose.md §11](pose.md) | 6, two never uploaded | **no** — the best by ligand RMSD was never uploaded |
 
 The pose per-compound table is [`pose_rmsd_table.csv`](pose_rmsd_table.csv). The regression
-section also validates our ST-RAE implementation against the organisers' scoring of the same
-file (agreement to 0.0009 on the macro), since no public reference implementation of the metric
-exists.
+section also records that the ST-RAE scorer used here is the organisers' own published one and
+is numerically identical to it, and that a small systematic residual against the board
+(0.0009 on the macro) is therefore not an implementation difference.
 
 Each report describes the **single best-scoring submission** for its track, not the full
 exploration behind it. Where a number is quoted it is the organisers' own blind score unless
